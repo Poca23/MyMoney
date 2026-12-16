@@ -1,0 +1,7 @@
+{
+    "periode": "2026-09",
+    "employeur": {"nom": "Atelier Numérique SARL", "siret": "98765432109876"},
+    "salarie": {"nom": "Moreau", "prenom": "Sophie", "emploi": "Développeuse"},
+    "brut_mensuel": 5200,
+    "primes": [{"libelle": "Prime de performance", "montant": 400}]
+}

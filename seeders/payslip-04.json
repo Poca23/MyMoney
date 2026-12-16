@@ -1,0 +1,7 @@
+{
+    "periode": "2020-03",
+    "employeur": {"nom": "Boulangerie Dupont", "siret": "12345678901234"},
+    "salarie": {"nom": "Martin", "prenom": "Claire", "emploi": "Vendeuse"},
+    "brut_mensuel": 2000,
+    "primes": []
+}
