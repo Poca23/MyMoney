@@ -1,0 +1,23 @@
+.payslip {
+  padding: 1rem;
+  max-width: 40rem;
+  margin: auto;
+}
+.payslip table {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.payslip th,
+.payslip td {
+  padding: 0.4rem;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+.note {
+  display: block;
+  font-weight: normal;
+  color: #555;
+  font-size: 0.75rem;
+}

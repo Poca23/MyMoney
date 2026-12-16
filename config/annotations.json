@@ -1,0 +1,10 @@
+{
+    "brut": "Salaire de base plus les primes, avant toute cotisation.",
+    "base": "Montant sur lequel le taux de la cotisation s'applique.",
+    "taux": "Pourcentage prélevé sur la base (part salariale).",
+    "salarial": "Somme retenue sur votre salaire.",
+    "patronal": "Somme payée par l'employeur en plus de votre salaire.",
+    "total_salarial": "Total de ce qui est retenu sur votre brut.",
+    "net_avant_impot": "Ce que vous touchez avant prélèvement de l'impôt sur le revenu.",
+    "cout_employeur": "Brut plus cotisations patronales : ce que vous coûtez à l'employeur."
+}
