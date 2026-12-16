@@ -9,7 +9,7 @@ class TestMain(unittest.TestCase):
         self.assertIsInstance(routes, dict)
 
     def test_page_inconnue_donne_404(self):
-        self.assertEqual(main.repondre({}, "/inexistant")[0], 405)
+        self.assertEqual(main.repondre({}, "/inexistant")[0], 404)
 
 
 if __name__ == "__main__":
