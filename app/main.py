@@ -21,10 +21,11 @@ def charger_routes():
     return routes
 
 
-def repondre(routes, chemin):
-    if chemin in routes:
-        return 200, routes[chemin]()
-    return 404, "Page introuvable"
+def repondre(routes, chemin, ctx):
+    if chemin not in routes:
+        return 404, "Page introuvable"
+    corps = routes[chemin](ctx)
+    return (200, corps) if corps is not None else (302, "/connexion")
 
 
 class Handler(BaseHTTPRequestHandler):
