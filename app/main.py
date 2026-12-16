@@ -2,9 +2,15 @@
 
 import importlib
 import os
+from datetime import date
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+from app.features.auth import users
+from app.features.payslip_list import store
+
 FEATURES = os.path.join(os.path.dirname(__file__), "features")
+DB = os.path.join(os.path.dirname(__file__), "..", "data", "mymoney.db")
 
 
 def charger_routes():
@@ -21,6 +27,12 @@ def charger_routes():
     return routes
 
 
+def contexte(cookie, db, now):
+    jar = SimpleCookie(cookie)
+    sid = jar["sid"].value if "sid" in jar else None
+    return {"sid": sid, "db": db, "now": now}
+
+
 def repondre(routes, chemin, ctx):
     if chemin not in routes:
         return 404, "Page introuvable"
@@ -30,15 +42,25 @@ def repondre(routes, chemin, ctx):
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        code, corps = repondre(self.server.routes, self.path)
+        ctx = contexte(
+            self.headers.get("Cookie", ""),
+            self.server.db,
+            date.today().strftime("%Y-%m"),
+        )
+        code, corps = repondre(self.server.routes, self.path, ctx)
         self.send_response(code)
+        if code == 302:
+            self.send_header("Location", corps)
+            corps = ""
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
         self.wfile.write(corps.encode("utf-8"))
 
 
 if __name__ == "__main__":
+    db = users.connect(DB)
+    store.init(db)
     serveur = HTTPServer(("127.0.0.1", 8000), Handler)
-    serveur.routes = charger_routes()
+    serveur.routes, serveur.db = charger_routes(), db
     print("MyMoney : http://127.0.0.1:8000")
     serveur.serve_forever()

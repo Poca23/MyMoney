@@ -19,6 +19,17 @@ class TestMain(unittest.TestCase):
         routes = {"/": lambda ctx: None}
         self.assertEqual(main.repondre(routes, "/", {}), (302, "/connexion"))
 
+    def test_contexte_lit_le_cookie_sid(self):
+        from app.main import contexte
+
+        ctx = contexte("sid=abc; autre=1", "DB", "2026-12")
+        self.assertEqual(ctx, {"sid": "abc", "db": "DB", "now": "2026-12"})
+
+    def test_contexte_sans_cookie(self):
+        from app.main import contexte
+
+        self.assertIsNone(contexte("", "DB", "2026-12")["sid"])
+
 
 if __name__ == "__main__":
     unittest.main()
