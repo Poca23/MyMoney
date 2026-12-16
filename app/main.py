@@ -34,10 +34,17 @@ def contexte(cookie, db, now):
 
 
 def repondre(routes, chemin, ctx):
-    if chemin not in routes:
-        return 404, "Page introuvable"
-    corps = routes[chemin](ctx)
-    return (200, corps) if corps is not None else (302, "/connexion")
+    if chemin in routes:
+        corps = routes[chemin](ctx)
+    else:
+        prefixe, _, reste = chemin.rpartition("/")
+        route = routes.get(prefixe + "/")
+        if route is None or not reste:
+            return 404, "Page introuvable"
+        corps = route({**ctx, "id": reste})
+    if corps is None:
+        return 302, "/connexion"
+    return (404, "Page introuvable") if corps == 404 else (200, corps)
 
 
 class Handler(BaseHTTPRequestHandler):

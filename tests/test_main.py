@@ -30,6 +30,10 @@ class TestMain(unittest.TestCase):
 
         self.assertIsNone(contexte("", "DB", "2026-12")["sid"])
 
+    def test_route_dynamique_par_prefixe(self):
+        routes = {"/bulletins/": lambda ctx: "détail " + ctx["id"]}
+        self.assertEqual(main.repondre(routes, "/bulletins/7", {}), (200, "détail 7"))
+
 
 if __name__ == "__main__":
     unittest.main()
