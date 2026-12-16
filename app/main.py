@@ -5,11 +5,10 @@ import os
 from datetime import date
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs
 
 from app.features.auth import users
 from app.features.payslip_list import store
-
-from urllib.parse import parse_qs
 
 FEATURES = os.path.join(os.path.dirname(__file__), "features")
 DB = os.path.join(os.path.dirname(__file__), "..", "data", "mymoney.db")
@@ -18,14 +17,10 @@ DB = os.path.join(os.path.dirname(__file__), "..", "data", "mymoney.db")
 def charger_routes():
     routes = {}
     for nom in sorted(os.listdir(FEATURES)):
-        if os.path.isdir(os.path.join(FEATURES, nom)) and not nom.startswith("__"):
-            module = (
-                importlib.import_module(f"app.features.{nom}.routes")
-                if os.path.exists(os.path.join(FEATURES, nom, "routes.py"))
-                else None
-            )
-            if module:
-                module.register(routes)
+        dossier = os.path.join(FEATURES, nom)
+        if os.path.isdir(dossier) and not nom.startswith("__"):
+            if os.path.exists(os.path.join(dossier, "routes.py")):
+                importlib.import_module(f"app.features.{nom}.routes").register(routes)
     return routes
 
 
@@ -46,13 +41,19 @@ def repondre(routes, chemin, ctx):
         corps = route({**ctx, "id": reste})
     if corps is None:
         return 302, "/connexion"
-    if isinstance(corps, dict):
-        if "redirect" in corps:
-            suite = (302, corps["redirect"])
-        else:
-            suite = (200, corps["body"])
-        return suite + (corps["cookie"],) if "cookie" in corps else suite
-    return (404, "Page introuvable") if corps == 404 else (200, corps)
+    if corps == 404:
+        return 404, "Page introuvable"
+    if not isinstance(corps, dict):
+        return 200, corps
+    code, texte = (
+        (302, corps["redirect"]) if "redirect" in corps else (200, corps["body"])
+    )
+    extra = (corps.get("cookie"), corps.get("type"))
+    return (
+        (code, texte) + extra[: 2 if extra[1] else 1]
+        if extra[0] or extra[1]
+        else (code, texte)
+    )
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -64,14 +65,15 @@ class Handler(BaseHTTPRequestHandler):
             date.today().strftime("%Y-%m"),
         )
         ctx["form"] = form
-        code, corps, *cookie = repondre(self.server.routes, chemin, ctx)
+        code, corps, *extra = repondre(self.server.routes, chemin, ctx)
+        cookie, type_ = (extra + [None, None])[:2]
         self.send_response(code)
         if code == 302:
             self.send_header("Location", corps)
             corps = ""
         if cookie:
-            self.send_header("Set-Cookie", cookie[0])
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Set-Cookie", cookie)
+        self.send_header("Content-Type", type_ or "text/html; charset=utf-8")
         self.end_headers()
         self.wfile.write(corps.encode("utf-8"))
 
@@ -81,8 +83,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         taille = int(self.headers.get("Content-Length", 0))
         brut = self.rfile.read(taille).decode("utf-8")
-        form = {k: v[0] for k, v in parse_qs(brut).items()}
-        self._servir(form)
+        self._servir({k: v[0] for k, v in parse_qs(brut).items()})
 
 
 if __name__ == "__main__":
