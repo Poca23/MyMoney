@@ -1,0 +1,19 @@
+{
+    "periode": "AAAA-MM",
+    "employeur": {
+        "nom": "texte",
+        "siret": "14 chiffres"
+    },
+    "salarie": {
+        "nom": "texte",
+        "prenom": "texte",
+        "emploi": "texte"
+    },
+    "brut_mensuel": "nombre > 0, en euros",
+    "primes": [
+        {
+            "libelle": "texte",
+            "montant": "nombre >= 0"
+        }
+    ]
+}

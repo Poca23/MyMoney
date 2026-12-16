@@ -1,0 +1,19 @@
+{
+    "periode": "2026-11",
+    "employeur": {
+        "nom": "Boulangerie Dupont",
+        "siret": "12345678901234"
+    },
+    "salarie": {
+        "nom": "Martin",
+        "prenom": "Claire",
+        "emploi": "Vendeuse"
+    },
+    "brut_mensuel": 2400,
+    "primes": [
+        {
+            "libelle": "Prime de fin d'année",
+            "montant": 150
+        }
+    ]
+}

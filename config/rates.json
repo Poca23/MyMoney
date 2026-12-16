@@ -1,0 +1,62 @@
+{
+    "_avertissement": "Taux de référence au 16/12/2026, issus de la mémoire de l'IA, SANS vérification. À contrôler sur urssaf.fr avant tout usage réel.",
+    "plafond_securite_sociale_mensuel": 4005,
+    "cotisations": [
+        {
+            "code": "maladie",
+            "libelle": "Sécurité sociale - Maladie",
+            "base": "brut",
+            "part_salariale": 0,
+            "part_patronale": 7.0
+        },
+        {
+            "code": "vieillesse_plafonnee",
+            "libelle": "Retraite de base plafonnée",
+            "base": "plafonnee",
+            "part_salariale": 6.9,
+            "part_patronale": 8.55
+        },
+        {
+            "code": "vieillesse_deplafonnee",
+            "libelle": "Retraite de base déplafonnée",
+            "base": "brut",
+            "part_salariale": 0.4,
+            "part_patronale": 2.02
+        },
+        {
+            "code": "retraite_complementaire",
+            "libelle": "Retraite complémentaire T1",
+            "base": "plafonnee",
+            "part_salariale": 3.15,
+            "part_patronale": 4.72
+        },
+        {
+            "code": "allocations_familiales",
+            "libelle": "Allocations familiales",
+            "base": "brut",
+            "part_salariale": 0,
+            "part_patronale": 3.45
+        },
+        {
+            "code": "chomage",
+            "libelle": "Assurance chômage",
+            "base": "brut",
+            "part_salariale": 0,
+            "part_patronale": 4.05
+        },
+        {
+            "code": "csg_deductible",
+            "libelle": "CSG déductible",
+            "base": "brut_98_25",
+            "part_salariale": 6.8,
+            "part_patronale": 0
+        },
+        {
+            "code": "csg_crds",
+            "libelle": "CSG non déductible + CRDS",
+            "base": "brut_98_25",
+            "part_salariale": 2.9,
+            "part_patronale": 0
+        }
+    ]
+}
