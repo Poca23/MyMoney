@@ -9,6 +9,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from app.features.auth import users
 from app.features.payslip_list import store
 
+from urllib.parse import parse_qs
+
 FEATURES = os.path.join(os.path.dirname(__file__), "features")
 DB = os.path.join(os.path.dirname(__file__), "..", "data", "mymoney.db")
 
@@ -44,24 +46,43 @@ def repondre(routes, chemin, ctx):
         corps = route({**ctx, "id": reste})
     if corps is None:
         return 302, "/connexion"
+    if isinstance(corps, dict):
+        if "redirect" in corps:
+            suite = (302, corps["redirect"])
+        else:
+            suite = (200, corps["body"])
+        return suite + (corps["cookie"],) if "cookie" in corps else suite
     return (404, "Page introuvable") if corps == 404 else (200, corps)
 
 
 class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
+    def _servir(self, form):
+        chemin = self.path.split("?")[0]
         ctx = contexte(
             self.headers.get("Cookie", ""),
             self.server.db,
             date.today().strftime("%Y-%m"),
         )
-        code, corps = repondre(self.server.routes, self.path, ctx)
+        ctx["form"] = form
+        code, corps, *cookie = repondre(self.server.routes, chemin, ctx)
         self.send_response(code)
         if code == 302:
             self.send_header("Location", corps)
             corps = ""
+        if cookie:
+            self.send_header("Set-Cookie", cookie[0])
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
         self.wfile.write(corps.encode("utf-8"))
+
+    def do_GET(self):
+        self._servir({})
+
+    def do_POST(self):
+        taille = int(self.headers.get("Content-Length", 0))
+        brut = self.rfile.read(taille).decode("utf-8")
+        form = {k: v[0] for k, v in parse_qs(brut).items()}
+        self._servir(form)
 
 
 if __name__ == "__main__":

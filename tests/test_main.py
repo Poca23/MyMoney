@@ -34,6 +34,10 @@ class TestMain(unittest.TestCase):
         routes = {"/bulletins/": lambda ctx: "détail " + ctx["id"]}
         self.assertEqual(main.repondre(routes, "/bulletins/7", {}), (200, "détail 7"))
 
+    def test_route_peut_rediriger_avec_cookie(self):
+        routes = {"/x": lambda ctx: {"redirect": "/", "cookie": "sid=1"}}
+        self.assertEqual(main.repondre(routes, "/x", {}), (302, "/", "sid=1"))
+
 
 if __name__ == "__main__":
     unittest.main()
