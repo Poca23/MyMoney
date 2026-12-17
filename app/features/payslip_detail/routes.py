@@ -1,4 +1,4 @@
-"""Route protégée : détail annoté d'un bulletin (/bulletins/<id>)."""
+"""Routes protégées : détail annoté (/bulletins/<id>) et aperçu (/apercu/<id>)."""
 
 import json
 
@@ -13,18 +13,39 @@ def _charger(chemin):
         return json.load(f)
 
 
-@protected
-def _detail(user, sid, ctx):
+def _donnees(user, ctx):
     if not ctx["id"].isdigit():
-        return 404
+        return None
     data = store.get(ctx["db"], user, int(ctx["id"]))
     if data is None:
+        return None
+    return data, _charger("config/rates.json"), _charger("config/annotations.json")
+
+
+@protected
+def _detail(user, sid, ctx):
+    d = _donnees(user, ctx)
+    if d is None:
         return 404
-    rates = _charger("config/rates.json")
-    notes = _charger("config/annotations.json")
+    data, rates, notes = d
     fil = [("Accueil", "/"), ("Mes bulletins", "/bulletins"), (data["periode"], "")]
-    return page(f"Bulletin {data['periode']}", render_detail(data, rates, notes), fil)
+    corps = render_detail(data, rates, notes, ctx["id"])
+    return page(f"Bulletin {data['periode']}", corps, fil)
+
+
+@protected
+def _apercu(user, sid, ctx):
+    d = _donnees(user, ctx)
+    if d is None:
+        return 404
+    data, rates, notes = d
+    corps = (
+        render_detail(data, rates, notes)
+        + '<p class="actions"><button type="button" onclick="window.print()">Imprimer / PDF</button></p>'
+    )
+    return page(f"Aperçu {data['periode']}", corps, [])
 
 
 def register(routes):
     routes["/bulletins/"] = lambda ctx: _detail(ctx["sid"], ctx)
+    routes["/apercu/"] = lambda ctx: _apercu(ctx["sid"], ctx)

@@ -1,0 +1,15 @@
+@media print {
+  nav,
+  .actions,
+  .feedback {
+    display: none;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .payslip {
+    box-shadow: none;
+    border: 0;
+  }
+}

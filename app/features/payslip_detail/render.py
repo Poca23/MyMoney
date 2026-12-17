@@ -32,7 +32,20 @@ def _bloc(titre, valeur, cle, notes):
     return f"<p><strong>{titre} : {valeur:.2f} €</strong>{_note(notes, cle)}</p>"
 
 
-def render_detail(data, rates, notes):
+def _actions(id_):
+    if id_ is None:
+        return ""
+    n = int(id_)
+    return (
+        '<p class="actions">'
+        f'<a href="/apercu/{n}" target="_blank" rel="noopener">Aperçu</a> '
+        '<button type="button" onclick="window.print()">Imprimer / PDF</button> '
+        f'<a href="/export/{n}" download="bulletin-{n}.csv">Excel (CSV)</a>'
+        "</p>"
+    )
+
+
+def render_detail(data, rates, notes, id_=None):
     r = calculer(data, rates)
     s, e = data["salarie"], data["employeur"]
     lignes = "".join(_ligne(l, notes) for l in r["lignes"])
@@ -45,5 +58,6 @@ def render_detail(data, rates, notes):
         f"{_bloc('Total salarial', r['total_salarial'], 'total_salarial', notes)}"
         f"{_bloc('Net avant impôt', r['net_avant_impot'], 'net_avant_impot', notes)}"
         f"{_bloc('Coût employeur', r['cout_employeur'], 'cout_employeur', notes)}"
+        f"{_actions(id_)}"
         f"</article>"
     )
