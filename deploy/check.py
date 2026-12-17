@@ -28,17 +28,15 @@ def verifier_longueur():
 
 
 def verifier_tests_presents():
-    tests = [t.name for t in Path("tests").glob("test_*.py")]
     for p in sorted(Path("app/features").rglob("*.py")):
         if p.name == "__init__.py" or "__pycache__" in p.parts:
             continue
-        mots = (p.stem, p.parent.name)
-        if not any(m in t for m in mots for t in tests):
+        test = Path("tests", f"test_{p.parent.name}_{p.stem}.py")
+        if not test.exists():
             return (
-                f"{p} n'a pas de test. Pourquoi : règle TDD. Correction : "
-                f"créez tests/test_{p.parent.name}_{p.stem}.py (le nom "
-                f"doit contenir « {p.stem} » ou « {p.parent.name} ») avec "
-                f"au moins un test pour ce fichier."
+                f"{p} n'a pas de test. Pourquoi : règle TDD, un test par "
+                f"fichier, nommé test_<dossier>_<fichier>.py. Correction : "
+                f"créez {test} avec au moins un test pour ce fichier."
             )
 
 
