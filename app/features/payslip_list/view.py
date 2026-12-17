@@ -1,6 +1,9 @@
 """Pages HTML : liste (actifs/archives) et tableau de bord."""
 
 from app.features.auth.escape import esc
+from app.features.layout.page import page
+
+ACCUEIL = ("Accueil", "/")
 
 
 def _items(items):
@@ -15,12 +18,15 @@ def _items(items):
 
 def liste(items, archives):
     titre = "Archives" if archives else "Mes bulletins"
-    return f"<h1>{titre}</h1>{_items(items)}"
+    return page(titre, f"<h1>{titre}</h1>{_items(items)}", [ACCUEIL, (titre, "")])
 
 
 def dashboard(recents):
-    return (
+    corps = (
         f"<h1>Tableau de bord</h1><h2>Derniers consultés</h2>{_items(recents)}"
         '<p><a href="/bulletins">Tous les bulletins</a> · '
-        '<a href="/archives">Archives</a></p>'
+        '<a href="/archives">Archives</a> · '
+        '<a href="/compte">Mon compte</a> · '
+        '<a href="/deconnexion">Déconnexion</a></p>'
     )
+    return page("Tableau de bord", corps, [("Accueil", "")])

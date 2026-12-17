@@ -35,3 +35,7 @@ def check_csrf(sid, token):
 
 def destroy(sid):
     STORE.pop(sid, None)
+
+
+def csrf(sid):
+    return STORE[sid]["csrf"]

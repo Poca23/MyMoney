@@ -24,3 +24,8 @@ def is_blocked(key, now=None):
 
 def success(key):
     FAILS.pop(key, None)
+
+
+def remaining(key, now=None):
+    now = time.time() if now is None else now
+    return MAX_FAILS - len(_recent(key, now))

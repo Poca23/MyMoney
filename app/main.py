@@ -58,13 +58,14 @@ def repondre(routes, chemin, ctx):
 
 class Handler(BaseHTTPRequestHandler):
     def _servir(self, form):
-        chemin = self.path.split("?")[0]
+        chemin, _, query = self.path.partition("?")
         ctx = contexte(
             self.headers.get("Cookie", ""),
             self.server.db,
             date.today().strftime("%Y-%m"),
         )
         ctx["form"] = form
+        ctx["msg"] = parse_qs(query).get("msg", [""])[0]
         code, corps, *extra = repondre(self.server.routes, chemin, ctx)
         cookie, type_ = (extra + [None, None])[:2]
         self.send_response(code)

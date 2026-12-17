@@ -1,0 +1,12 @@
+.ok {
+  background: #e6f4ea;
+  color: #137333;
+  padding: 0.6rem 1rem;
+  border-left: 4px solid #137333;
+}
+.erreur {
+  background: #fce8e6;
+  color: #b3261e;
+  padding: 0.6rem 1rem;
+  border-left: 4px solid #b3261e;
+}

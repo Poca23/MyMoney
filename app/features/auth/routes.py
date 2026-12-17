@@ -1,44 +1,47 @@
 """Routes publiques : /connexion, /inscription, /deconnexion."""
 
 from app.features.auth import sessions, throttle, users
-from app.features.auth.escape import esc
+from app.features.layout.page import page
 
-FORM = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{titre}</title><link rel="stylesheet" href="/styles/main.css"></head>
-<body><main><h1>{titre}</h1>{msg}
+FORM = """<h1>{titre}</h1>
 <form method="post"><input type="hidden" name="csrf" value="{csrf}">
-<label>Email <input type="email" name="email" required></label>
-<label>Mot de passe <input type="password" name="password" required></label>
-<button>{titre}</button></form><p>{lien}</p></main></body></html>"""
+<label>Email <input type="email" name="email" autocomplete="username" required></label>
+<label>Mot de passe <input type="password" name="password"
+ autocomplete="{auto}" required></label>
+<button>{titre}</button></form><p>{lien}</p>"""
 
 
 def _page(titre, lien, msg="", sid=None):
-    sid, csrf = sessions.create(None) if sid is None else (sid, _csrf(sid))
-    msg = f'<p role="alert">{esc(msg)}</p>' if msg else ""
-    body = FORM.format(titre=titre, msg=msg, csrf=csrf, lien=lien)
+    if sid not in sessions.STORE:
+        sid, _ = sessions.create(None)
+    auto = "current-password" if titre == "Connexion" else "new-password"
+    corps = FORM.format(titre=titre, csrf=sessions.csrf(sid), lien=lien, auto=auto)
+    body = page(titre, corps, [("Accueil", "/"), (titre, "")], msg)
     return {"body": body, "cookie": f"sid={sid}; HttpOnly; SameSite=Strict; Path=/"}
-
-
-def _csrf(sid):
-    return sessions.STORE[sid]["csrf"]
 
 
 def _connexion(ctx):
     lien = '<a href="/inscription">Créer un compte</a>'
-    form = ctx["form"]
+    form, sid = ctx["form"], ctx["sid"]
     if not form:
-        return _page("Connexion", lien)
-    sid = ctx["sid"]
+        return _page("Connexion", lien, sid=sid)
     if not sessions.check_csrf(sid, form.get("csrf", "")):
-        return _page("Connexion", lien, "Requête refusée")
+        return _page("Connexion", lien, "Requête refusée, réessayez", sid)
     email = form.get("email", "")
     if throttle.is_blocked(email):
-        return _page("Connexion", lien, "Trop de tentatives, réessayez plus tard")
+        return _page(
+            "Connexion", lien, "Trop de tentatives, réessayez dans 15 minutes", sid
+        )
     uid = users.verify(ctx["db"], email, form.get("password", ""))
     if uid is None:
         throttle.fail(email)
-        return _page("Connexion", lien, "Identifiants invalides", sid)
+        reste = throttle.remaining(email)
+        return _page(
+            "Connexion",
+            lien,
+            f"Identifiants invalides ({reste} essai(s) restant(s))",
+            sid,
+        )
     throttle.success(email)
     sessions.destroy(sid)
     nouveau, _ = sessions.create(uid)
@@ -48,12 +51,11 @@ def _connexion(ctx):
 
 def _inscription(ctx):
     lien = '<a href="/connexion">Déjà un compte ?</a>'
-    form = ctx["form"]
+    form, sid = ctx["form"], ctx["sid"]
     if not form:
-        return _page("Inscription", lien)
-    sid = ctx["sid"]
+        return _page("Inscription", lien, sid=sid)
     if not sessions.check_csrf(sid, form.get("csrf", "")):
-        return _page("Inscription", lien, "Requête refusée")
+        return _page("Inscription", lien, "Requête refusée, réessayez", sid)
     try:
         users.create(ctx["db"], form.get("email", ""), form.get("password", ""))
     except ValueError as e:

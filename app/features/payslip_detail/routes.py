@@ -3,6 +3,7 @@
 import json
 
 from app.features.auth.guard import protected
+from app.features.layout.page import page
 from app.features.payslip_detail.render import render_detail
 from app.features.payslip_list import store
 
@@ -21,7 +22,8 @@ def _detail(user, sid, ctx):
         return 404
     rates = _charger("config/rates.json")
     notes = _charger("config/annotations.json")
-    return render_detail(data, rates, notes)
+    fil = [("Accueil", "/"), ("Mes bulletins", "/bulletins"), (data["periode"], "")]
+    return page(f"Bulletin {data['periode']}", render_detail(data, rates, notes), fil)
 
 
 def register(routes):

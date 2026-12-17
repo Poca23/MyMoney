@@ -42,3 +42,10 @@ def verify(db, email, password):
     salt_hex, expected = row[1].split(":")
     given = _hash(password, bytes.fromhex(salt_hex))
     return row[0] if hmac.compare_digest(given, expected) else None
+
+
+def set_password(db, uid, password):
+    salt = secrets.token_bytes(16)
+    stored = salt.hex() + ":" + _hash(password, salt)
+    db.execute("UPDATE users SET pwd_hash = ? WHERE id = ?", (stored, uid))
+    db.commit()
