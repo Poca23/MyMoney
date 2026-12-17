@@ -1,5 +1,6 @@
 import unittest
 
+from app.features.auth.escape import esc
 from app.features.payslip_list import view
 
 
@@ -16,8 +17,10 @@ class TestView(unittest.TestCase):
         self.assertIn("Archives", view.liste([], archives=True))
 
     def test_xss_echappe(self):
-        html = view.liste([{"id": 1, "periode": "<script>"}], archives=False)
-        self.assertNotIn("<script>", html)
+        brut = "<b>x</b>"
+        html = view.liste([{"id": 1, "periode": brut}], archives=False)
+        self.assertIn(esc(brut), html)
+        self.assertNotIn(brut, html)
 
     def test_tableau_de_bord_liens(self):
         html = view.dashboard([{"id": 3, "periode": "2026-09"}])

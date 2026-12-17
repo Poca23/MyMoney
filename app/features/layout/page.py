@@ -1,13 +1,25 @@
-"""Mise en page commune : <html>, styles, fil d'Ariane, message de retour."""
+"""Mise en page commune : <html>, styles, fil d'Ariane, message, bouton œil."""
 
 from app.features.auth.escape import esc
 
 OK = ("Email modifié", "Mot de passe modifié")
 
+OEIL = """<script>
+document.querySelectorAll('input[type=password]').forEach(function (c) {{
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'oeil'; b.textContent = 'Afficher';
+  b.onclick = function () {{
+    c.type = c.type === 'password' ? 'text' : 'password';
+    b.textContent = c.type === 'password' ? 'Afficher' : 'Masquer';
+  }};
+  c.after(b);
+}});
+</script>"""
+
 HTML = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{titre}</title><link rel="stylesheet" href="/styles/main.css"></head>
-<body><main>{fil}{msg}{corps}</main></body></html>"""
+<body><main>{fil}{msg}{corps}</main>""" + OEIL + "</body></html>"
 
 
 def _fil(fil):

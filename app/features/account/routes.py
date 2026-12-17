@@ -7,11 +7,11 @@ from app.features.auth import sessions
 from app.features.auth.guard import protected
 from app.features.layout.page import page
 
-FORM = """<form method="post"><h2>{titre}</h2>
+FORM = """<form method="post" autocomplete="off"><h2>{titre}</h2>
 <input type="hidden" name="csrf" value="{csrf}">
-<input type="hidden" name="action" value="{action}">{champs}
-<label>Mot de passe actuel <input type="password" name="password"
- autocomplete="off" required></label>
+<input type="hidden" name="action" value="{action}">
+<label>Mot de passe actuel <input type="password" name="current"
+ autocomplete="current-password" required></label>{champs}
 <button onclick="return confirm('{question}')">{titre}</button></form>"""
 
 FORMS = [
@@ -25,7 +25,8 @@ FORMS = [
     (
         "Changer le mot de passe",
         "password",
-        '<label>Nouveau mot de passe <input type="password" name="value" '
+        "<label>Nouveau mot de passe (12 caractères minimum) "
+        '<input type="password" name="value" minlength="12" '
         'autocomplete="new-password" required></label>',
         "Changer le mot de passe ?",
     ),
@@ -45,14 +46,14 @@ def _page(sid, msg):
 
 
 def _agir(ctx, uid, form):
-    db, pwd, val = ctx["db"], form.get("password", ""), form.get("value", "")
+    db, cur, val = ctx["db"], form.get("current", ""), form.get("value", "")
     action = form.get("action")
     if action == "email":
-        return actions.change_email(db, uid, pwd, val)
+        return actions.change_email(db, uid, cur, val)
     if action == "password":
-        return actions.change_password(db, uid, pwd, val)
+        return actions.change_password(db, uid, cur, val)
     if action == "delete":
-        return actions.delete(db, uid, pwd)
+        return actions.delete(db, uid, cur)
     return "Action inconnue"
 
 

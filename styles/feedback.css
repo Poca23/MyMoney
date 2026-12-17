@@ -10,3 +10,23 @@
   padding: 0.6rem 1rem;
   border-left: 4px solid #b3261e;
 }
+
+.oeil {
+  font-size: 0.8rem;
+  margin-left: 0.25rem;
+}
+
+form label {
+  display: block;
+  margin-top: 0.75rem;
+}
+form label input {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+form button {
+  margin-top: 0.75rem;
+}
+.oeil {
+  margin-top: 0;
+}
