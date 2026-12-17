@@ -47,6 +47,13 @@ La barrière 3 est la CI GitHub (`.github/workflows/ci.yml`), qui relance `deplo
 | `deploy/`  | Les trois barrières                                       |
 | `docs/`    | `resume.md` : résumé et feuille de route                  |
 
+## Template réutilisable
+
+Le dossier `deploy/` de ce projet est la source d'un **template pur** (Python, JavaScript, PHP...) : il bloque le déploiement si la longueur des fichiers, la présence des tests ou les tests eux-mêmes échouent, avec un message de correction détaillé.
+
+- Template prêt à l'emploi : https://github.com/Poca23/deploy-template
+- Guide complet : [docs/template.md](docs/template.md)
+
 ## Règles
 
 - 100 lignes maximum par fichier.

@@ -1,0 +1,16 @@
+{
+    "limite": 100,
+    "extensions": [
+        ".py",
+        ".css"
+    ],
+    "sources": [
+        "app",
+        "styles",
+        "tests",
+        "deploy"
+    ],
+    "dossier_features": "app/features",
+    "dossier_tests": "tests",
+    "commande_tests": "python3 tests/run.py"
+}

@@ -1,54 +1,54 @@
+import json
 import os
 import subprocess
 import sys
 from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parent.parent)
-SOURCES = ["app", "styles", "tests", "deploy"]
-EXTENSIONS = {".py", ".css"}
-LIMITE = 100
+CFG = json.loads(Path("deploy/config.json").read_text(encoding="utf-8"))
+IGNORES = {"__pycache__", "node_modules", ".git", "vendor", "target", "dist", "build"}
+SANS_TEST = {"__init__", "index"}
 
 
-def fichiers():
-    for dossier in SOURCES:
-        for p in sorted(Path(dossier).rglob("*")):
-            if p.suffix in EXTENSIONS and "__pycache__" not in p.parts:
+def fichiers(dossiers):
+    for d in dossiers:
+        for p in sorted(Path(d).rglob("*")):
+            if p.suffix in CFG["extensions"] and not IGNORES & set(p.parts):
                 yield p
 
 
 def verifier_longueur():
-    for p in fichiers():
+    for p in fichiers(CFG["sources"]):
         n = len(p.read_text(encoding="utf-8").splitlines())
-        if n > LIMITE:
+        if n > CFG["limite"]:
             return (
-                f"{p} fait {n} lignes (max {LIMITE}). Pourquoi : règle "
-                f"« 100 lignes max par fichier ». Correction : découpez "
-                f"ce fichier en deux (1 fichier = 1 fonctionnalité)."
+                f"{p} fait {n} lignes (max {CFG['limite']}). Pourquoi : "
+                f"fichier trop long. Correction : découpez-le en deux."
             )
 
 
 def verifier_tests_presents():
-    for p in sorted(Path("app/features").rglob("*.py")):
-        if p.name == "__init__.py" or "__pycache__" in p.parts:
+    for p in fichiers([CFG["dossier_features"]]):
+        if p.stem in SANS_TEST:
             continue
-        test = Path("tests", f"test_{p.parent.name}_{p.stem}.py")
+        test = Path(CFG["dossier_tests"], f"test_{p.parent.name}_{p.stem}{p.suffix}")
         if not test.exists():
             return (
-                f"{p} n'a pas de test. Pourquoi : règle TDD, un test par "
-                f"fichier, nommé test_<dossier>_<fichier>.py. Correction : "
-                f"créez {test} avec au moins un test pour ce fichier."
+                f"{p} n'a pas de test. Pourquoi : un test par fichier "
+                f"source, nommé test_<dossier>_<fichier>. Correction : "
+                f"créez {test} avec au moins un test."
             )
 
 
 def verifier_tests():
-    r = subprocess.run([sys.executable, "tests/run.py"], capture_output=True, text=True)
+    r = subprocess.run(
+        CFG["commande_tests"], shell=True, capture_output=True, text=True
+    )
     if r.returncode != 0:
         return (
-            f"Les tests échouent :\n{r.stdout}{r.stderr}\n"
-            f"Pourquoi : on ne déploie pas du code cassé (cela inclut "
-            f"la validité des seeders, testée par test_seeders.py). "
-            f"Correction : lancez « python3 tests/run.py », corrigez le "
-            f"fichier et la ligne indiqués ci-dessus."
+            f"Les tests échouent :\n{r.stdout}{r.stderr}\nPourquoi : on ne "
+            f"déploie pas du code cassé. Correction : lancez "
+            f"« {CFG['commande_tests']} » et corrigez le fichier indiqué."
         )
 
 
